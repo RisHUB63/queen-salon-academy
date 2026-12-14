@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0a0805}
+:root{--gold1:#f6e0a0;--gold2:#d4a94c;--gold3:#9c7424;--ink:#0a0805;--W:1080px;--H:1350px}
+body.story{--H:1920px}
+.card{position:relative;width:var(--W);height:var(--H);overflow:hidden;background:var(--ink);font-family:'Jost',sans-serif;color:#efe4cb}
+.photo{position:absolute;left:0;right:0;top:66px;height:700px;background:url('../public/img/gallery/hero-3.jpg') center top/920px auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 16%,#000 66%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+body.story .photo{top:120px;height:1080px;background-size:1060px auto}
+.shade{position:absolute;inset:0;background:
+ linear-gradient(180deg,rgba(10,8,5,.6) 0,rgba(10,8,5,0) 16%),
+ linear-gradient(180deg,rgba(10,8,5,0) 45%,#0a0805 66%)}
+body.story .shade{background:
+ linear-gradient(180deg,rgba(10,8,5,.6) 0,rgba(10,8,5,0) 12%),
+ linear-gradient(180deg,rgba(10,8,5,0) 40%,rgba(10,8,5,.9) 52%,#0a0805 57%)}
+/* frames */
+.frame{position:absolute;inset:26px;border:1.5px solid rgba(212,169,76,.85)}
+.frame.in{inset:38px;border:1px solid rgba(212,169,76,.35)}
+.gold{background:linear-gradient(180deg,var(--gold1),var(--gold2) 52%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* top brand */
+.brand{position:absolute;top:78px;left:0;right:0;text-align:center}
+.brand .name{font:500 25px 'Jost';letter-spacing:.42em;text-transform:uppercase;color:#f1dfae;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.brand .tag{margin-top:10px;font:italic 500 27px 'Cormorant Garamond';letter-spacing:.06em;color:#d9bd78;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+/* text block, anchored to the bottom */
+.copy{position:absolute;left:0;right:0;bottom:74px;text-align:center;padding:0 90px}
+body.story .copy{bottom:262px}
+.eyebrow{font:400 23px 'Jost';letter-spacing:.5em;text-transform:uppercase;color:#d9bd78;margin-bottom:6px}
+h1{font:600 150px/0.9 'Cormorant Garamond';letter-spacing:.005em;margin-bottom:6px}
+h1 em{display:block;font-style:italic;font-weight:500;font-size:128px;margin-top:2px}
+body.story h1{font-size:196px}body.story h1 em{font-size:168px}
+.orn{display:flex;align-items:center;justify-content:center;gap:20px;margin:22px 0 24px}
+.orn i{display:block;height:1.5px;width:190px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.orn i:last-child{transform:scaleX(-1)}
+.orn b{width:14px;height:14px;background:var(--gold2);transform:rotate(45deg)}
+.when{display:flex;align-items:center;justify-content:center;gap:30px}
+.when .d{font:600 50px/1 'Cormorant Garamond';letter-spacing:.1em;white-space:nowrap;text-transform:uppercase}
+.when .bar{width:1.5px;height:46px;background:var(--gold2)}
+.when .t{font:600 50px/1 'Cormorant Garamond';letter-spacing:.1em;white-space:nowrap}
+.venue{margin-top:28px;font:300 29px/1.5 'Jost';letter-spacing:.06em;color:#efe4cb}
+.venue b{display:block;font:500 26px 'Jost';letter-spacing:.34em;text-transform:uppercase;color:#d9bd78;margin-bottom:8px}
+.cta{margin-top:28px;display:inline-block;padding:17px 46px;border:1.5px solid var(--gold2);font:400 25px 'Jost';letter-spacing:.3em;text-transform:uppercase;color:#f6e0a0}
+.cta span{color:#fff;letter-spacing:.14em;margin-left:10px}
+</style></head>
+<body>
+<div class="card">
+  <div class="photo"></div><div class="shade"></div>
+  <div class="frame"></div><div class="frame in"></div>
+  <div class="brand"><div class="name">Queen's Salon &amp; Academy</div></div>
+  <div class="copy">
+    
+    <h1 class="gold">Cluster<em>Training</em></h1>
+    <div class="orn"><i></i><b></b><i></i></div>
+    <div class="when"><div class="d gold">15 December 2026</div><div class="bar"></div><div class="t gold">12:30 PM</div></div>
+    <div class="venue"><b>Venue</b>Queen Salon &amp; Academy<br>Near Samadhi Pullia, Galla Mandi, Naubasta, Kanpur</div>
+    <div class="cta">Call<span>+91 96486 76976</span></div>
+  </div>
+</div>
+<script>if(location.search.includes('story'))document.body.classList.add('story')</script>
+</body></html>

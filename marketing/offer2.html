@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#050a08}
+:root{--g1:#fff0b8;--g2:#e2b95a;--g3:#a8761f;--W:1080px;--H:1350px;--sy:0px}
+body.story{--H:1920px;--sy:310px}
+.card{position:relative;width:var(--W);height:var(--H);overflow:hidden;font-family:'Jost',sans-serif;color:#f3e6c4;
+ background:
+  radial-gradient(ellipse 62% 40% at 50% calc(34% + var(--sy)*.3),rgba(226,185,90,.42),rgba(226,185,90,0) 70%),
+  radial-gradient(ellipse 90% 70% at 50% 38%,#0f4a39 0%,#08241c 46%,#040806 82%),#040806}
+.grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;pointer-events:none;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.gold{background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 48%,var(--g3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* frame */
+.frame{position:absolute;inset:24px;border:1.5px solid rgba(226,185,90,.9)}
+.frame.in{inset:36px;border:1px solid rgba(226,185,90,.35)}
+.corner{position:absolute;width:46px;height:46px;border:2px solid var(--g2)}
+.c1{left:24px;top:24px;border-right:0;border-bottom:0}.c2{right:24px;top:24px;border-left:0;border-bottom:0}
+.c3{left:24px;bottom:24px;border-right:0;border-top:0}.c4{right:24px;bottom:24px;border-left:0;border-top:0}
+/* brand */
+.brand{position:absolute;top:calc(64px + var(--sy)*.5);left:0;right:0;display:flex;align-items:center;justify-content:center;gap:22px}
+.brand span{font:500 23px 'Jost';letter-spacing:.46em;text-transform:uppercase;color:#f6e6b4}
+.brand i{display:block;width:110px;height:1.5px;background:linear-gradient(90deg,transparent,var(--g2))}
+.brand i:last-child{transform:scaleX(-1)}
+/* arch */
+.arch{position:absolute;left:176px;width:728px;top:calc(238px + var(--sy)*.55);height:calc(800px + var(--sy)*.3);border:2px solid rgba(226,185,90,.75);border-bottom:0;border-radius:364px 364px 0 0;
+ background:linear-gradient(180deg,rgba(226,185,90,.10),rgba(226,185,90,0) 70%);box-shadow:0 0 60px rgba(226,185,90,.18) inset}
+.arch.b{left:156px;width:768px;top:calc(218px + var(--sy)*.55);height:calc(820px + var(--sy)*.3);border-radius:384px 384px 0 0;border-color:rgba(226,185,90,.28);background:none;box-shadow:none}
+/* giant word behind her */
+.giant{position:absolute;left:0;right:0;top:calc(120px + var(--sy)*.55);text-align:center;font:700 204px/0.9 'Cormorant Garamond';letter-spacing:.01em;text-transform:uppercase;
+ filter:drop-shadow(0 6px 22px rgba(0,0,0,.45))}
+body.story .giant{font-size:206px}
+/* model */
+.model{position:absolute;left:50%;transform:translateX(-50%);top:calc(150px + var(--sy)*.55);height:calc(900px + var(--sy)*.3);aspect-ratio:3/4;
+ background:url('cut-look-9.png') center top/cover no-repeat;
+ -webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 98%);mask-image:linear-gradient(180deg,#000 74%,transparent 98%);
+ filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+/* front word */
+.front{position:absolute;left:0;right:0;top:calc(822px + var(--sy)*.95);text-align:center;font:italic 700 168px/1 'Cormorant Garamond';
+ filter:drop-shadow(0 8px 24px rgba(0,0,0,.85)) drop-shadow(0 0 2px rgba(0,0,0,.6))}
+body.story .front{font-size:184px}
+/* date + time */
+.when{position:absolute;left:0;right:0;top:calc(990px + var(--sy)*1.12);display:flex;justify-content:center;align-items:stretch;gap:18px}
+.date{display:flex;align-items:center;gap:18px;padding:12px 30px;border:2px solid var(--g2);background:rgba(4,8,6,.55)}
+.date b{font:700 74px/1 'Cormorant Garamond'}
+.date div{font:500 24px/1.25 'Jost';letter-spacing:.3em;text-transform:uppercase;color:#f6e6b4;text-align:left}
+.time{display:flex;align-items:center;padding:12px 36px;background:linear-gradient(180deg,var(--g1),var(--g2) 55%,var(--g3));color:#1a1204;font:700 52px/1 'Cormorant Garamond';letter-spacing:.08em;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* venue + call */
+.venue{position:absolute;left:84px;right:84px;top:calc(1110px + var(--sy)*1.12);text-align:center;padding:16px 26px 18px;border:1.5px solid rgba(226,185,90,.55);background:rgba(4,8,6,.6)}
+.venue em{display:inline-flex;align-items:center;gap:10px;font:500 22px 'Jost';font-style:normal;letter-spacing:.4em;text-transform:uppercase;color:var(--g2);margin-bottom:5px}
+.venue em svg{width:22px;height:22px}
+.venue p{font:400 27px/1.4 'Jost';letter-spacing:.04em;color:#fbf1d6}
+.call{position:absolute;left:0;right:0;top:calc(1276px + var(--sy)*1.12);text-align:center;font:500 26px 'Jost';letter-spacing:.32em;text-transform:uppercase;color:#f6e6b4}
+.call b{font-weight:600;letter-spacing:.16em;color:#fff;margin-left:12px}
+/* sparkle */
+.sp{position:absolute;background:radial-gradient(circle,#fff6cf,rgba(255,226,140,.0) 70%);border-radius:50%}
+.star{position:absolute;color:var(--g1);filter:drop-shadow(0 0 8px rgba(255,226,140,.9));line-height:1}
+</style></head>
+<body>
+<div class="card" id="card">
+  <div class="arch b"></div><div class="arch"></div>
+  <div class="giant gold">Cluster</div>
+  <div class="model"></div>
+  <div class="front gold">Training</div>
+  <div id="spark"></div>
+  <div class="frame"></div><div class="frame in"></div>
+  <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+  <div class="brand"><i></i><span>Queen's Salon &amp; Academy</span><i></i></div>
+  <div class="when">
+    <div class="date"><b class="gold">15</b><div>December<br>2026</div></div>
+    <div class="time">12:30 PM</div>
+  </div>
+  <div class="venue"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Venue</em>
+    <p>Queen Salon &amp; Academy, Near Samadhi Pullia,<br>Galla Mandi, Naubasta, Kanpur</p></div>
+  <div class="call">Call<b>+91 96486 76976</b></div>
+  <div class="grain"></div>
+</div>
+<script>
+const st=location.search.includes('story'); if(st)document.body.classList.add('story');
+const H=st?1920:1350, sp=document.getElementById('spark');
+// deterministic sparkle field
+let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<46;i++){
+  const d=document.createElement('div'); d.className='sp';
+  const sz=3+r()*9; d.style.cssText=`left:${60+r()*960}px;top:${90+r()*(H-420)}px;width:${sz}px;height:${sz}px;opacity:${.25+r()*.7}`; sp.appendChild(d);
+}
+[[118,330,34],[948,470,26],[150,760,22],[930,860,38],[820,250,22],[250,230,24]].forEach(([x,y,z])=>{
+  const e=document.createElement('div'); e.className='star'; e.textContent='✦'; e.style.cssText=`left:${x}px;top:${y+(st?170:0)}px;font-size:${z}px`; sp.appendChild(e);
+});
+</script>
+</body></html>

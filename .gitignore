@@ -1,0 +1,11 @@
+public/api/config.php
+public/api/data/*.php
+public/api/data/*.lock
+public/api/data/*.tmp
+_alt-python-backend/.env
+.DS_Store
+
+# release zips are large binaries: attach them to GitHub Releases instead
+releases/*.zip
+# throwaway design drafts
+marketing/old/

@@ -1,0 +1,8 @@
+# Bookings live here. Block all web access (data files are also PHP-guarded as a second layer).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

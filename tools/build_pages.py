@@ -6,7 +6,7 @@ import json, os, html, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 SITE = 'https://queenssalonacademy.com'
-V = '20261216e'          # asset version (bump when CSS/JS change)
+V = '20261216f'          # asset version (bump when CSS/JS change)
 PHONE = '+91 96486 76976'
 TEL = '+919648676976'
 today = datetime.date.today().isoformat()
@@ -19,6 +19,7 @@ PAGES_NAV = [
     ('salon-naubasta-kanpur', 'Naubasta Branch'),
     ('salon-krishna-nagar-kanpur', 'Krishna Nagar Branch'),
     ('gallery', 'Photo Gallery'),
+    ('tips', 'Beauty Tips'),
 ]
 
 REVIEWS = {  # real Google reviews, text as written by the reviewer (same as the home page)
@@ -125,6 +126,7 @@ def page(slug, title, desc, crumb, h1, lead, body, ld, img=None, img_alt='', cta
     <a href="/#services">Services</a>
     <a href="/beauty-academy-kanpur/">Academy</a>
     <a href="/gallery/">Gallery</a>
+    <a href="/tips/">Tips</a>
     <a href="/#reviews">Reviews</a>
     <a href="/#locations">Locations</a>
     <a class="btn small" href="/#book">Book Now</a>
@@ -428,6 +430,71 @@ pages.append((slug, page(
               '<a class="btn dark-btn" href="https://www.instagram.com/queens_salon.academy/" target="_blank" rel="noopener">Open Instagram</a></div></section>'),
     extra_js=['/js/gallery.js'], og_img='img/gallery/hero-2.jpg')))
 
+
+# ---------------- Beauty Tips (articles from content/articles/*.md) ----------------
+import re, glob
+CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'content', 'articles')
+
+
+def inline(s):
+    s = e(s)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
+    return re.sub(r'\*(.+?)\*', r'<em>\1</em>', s)
+
+
+def read_article(path):
+    raw = open(path, encoding='utf-8').read()
+    _, fm, body = raw.split('---', 2)
+    meta = dict(l.split(': ', 1) for l in fm.strip().splitlines() if ': ' in l)
+    out, ul, readtime, after_hr = [], False, '', False
+    for line in body.strip().splitlines():
+        l = line.strip()
+        if ul and not l.startswith('- '):
+            out.append('</ul>'); ul = False
+        if not l or l.startswith('# '):
+            continue
+        if re.fullmatch(r'\*[^*]+read\*', l):
+            readtime = l.strip('*'); continue
+        if l == '---':
+            out.append('<hr>'); after_hr = True; continue
+        if l.startswith('## '):
+            out.append(f'<h2>{inline(l[3:])}</h2>')
+        elif l.startswith('- '):
+            if not ul: out.append('<ul>'); ul = True
+            out.append(f'<li>{inline(l[2:])}</li>')
+        else:
+            out.append(f'<p class="{"closer" if after_hr else ""}">{inline(l)}</p>')
+    if ul: out.append('</ul>')
+    meta['html'] = '\n'.join(out); meta['readtime'] = readtime
+    return meta
+
+
+articles = [read_article(f) for f in sorted(glob.glob(os.path.join(CONTENT, '*.md'))) if 'published' in open(f, encoding='utf-8').read().split('---')[1]]
+articles.sort(key=lambda a: a['date'], reverse=True)
+WA_TIP = 'https://wa.me/919648676976?text=Hi%20Queen%27s%20Salon%2C%20I%20read%20your%20tips%20and%20would%20like%20some%20advice.'
+
+for a in articles:
+    slug = f"tips/{a['slug']}"
+    a['url'] = f'/{slug}/'
+    body = section('ivory', f'<article class="prose art reveal"><p class="meta">{e(a["readtime"])} · {datetime.date.fromisoformat(a["date"]).strftime("%-d %B %Y")}</p>{a["html"]}'
+                            f'<p class="center"><a class="btn" href="{WA_TIP}" target="_blank" rel="noopener">Message us on WhatsApp</a></p></article>'
+                            + related('tips'))
+    ld = {"@type": "Article", "headline": a['title'], "description": a['description'], "datePublished": a['date'],
+          "dateModified": a['date'], "mainEntityOfPage": f'{SITE}/{slug}/', "image": SITE + '/img/gallery/hero-1.jpg',
+          "author": {"@type": "Organization", "name": "Queen's Salon & Academy"},
+          "publisher": {"@type": "Organization", "name": "Queen's Salon & Academy", "logo": {"@type": "ImageObject", "url": SITE + '/img/logo.png'}}}
+    pages.append((slug, page(slug, f"{a['title']} | Queen's Salon & Academy, Kanpur", a['description'], 'Beauty Tips',
+                             e(a['title']), e(a['description']), body, [ld], og_img='img/gallery/hero-1.jpg')))
+
+if articles:
+    items = ''.join(f'<article class="reveal"><span class="num">{i+1:02d}</span><h3><a href="{a["url"]}">{e(a["title"])}</a></h3>'
+                    f'<p>{e(a["description"])}</p><a class="more" href="{a["url"]}">Read the tips →</a></article>'
+                    for i, a in enumerate(articles))
+    pages.append(('tips', page('tips', "Beauty Tips | Queen's Salon & Academy, Kanpur",
+                               "Quick, easy beauty and skin care tips from the team at Queen's Salon & Academy in Kanpur.",
+                               'Beauty Tips', 'Beauty <em>Tips</em>', 'Short, easy tips from our team. Each one takes about two minutes to read.',
+                               section('ivory', f'<div class="cards three tipcards">{items}</div>'), [])))
+
 for slug, content in pages:
     d = os.path.join(ROOT, slug)
     os.makedirs(d, exist_ok=True)
@@ -436,7 +503,7 @@ for slug, content in pages:
     print('wrote', slug)
 
 # sitemap
-urls = [('', '1.0', 'weekly')] + [(s + '/', '0.8', 'monthly') for s, _ in PAGES_NAV]
+urls = [('', '1.0', 'weekly')] + [(s + '/', '0.8', 'monthly') for s, _ in PAGES_NAV] + [(a['url'].strip('/') + '/', '0.7', 'monthly') for a in articles]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 for u, p, c in urls:
     sm += f'  <url><loc>{SITE}/{u}</loc><lastmod>{today}</lastmod><changefreq>{c}</changefreq><priority>{p}</priority></url>\n'

@@ -358,3 +358,12 @@ body.noscroll{overflow:hidden}
 .faq summary::after{content:"+";font:300 26px var(--sans);color:var(--gold-d);transition:transform .3s var(--ease)}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{padding:0 0 20px;color:var(--text);font-size:16px}
+
+/* Beauty tips articles */
+.art .meta{font:400 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);margin-bottom:22px}
+.art h2{font-size:32px;margin:34px 0 10px}
+.art ul{margin:0 0 1.1em 1.2em}.art li{margin:4px 0}
+.art hr{border:0;border-top:1px solid rgba(156,116,36,.3);margin:38px 0 24px}
+.art .closer{font-size:18px}.art .center{text-align:center;margin-top:24px}
+.tipcards article h3 a{color:var(--ink)}.tipcards .more{display:inline-block;margin-top:14px}
+@media(max-width:760px){.art h2{font-size:27px}}

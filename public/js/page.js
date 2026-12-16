@@ -17,3 +17,13 @@
 
   $('#yr').textContent = new Date().getFullYear();
 })();
+
+// Nav "More" dropdown: opens on click/tap (and on hover via CSS), closes on outside click or Escape
+(() => {
+  const w = document.querySelector('.more'); if (!w) return;
+  const b = w.querySelector('.more-btn');
+  const set = o => { w.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+  b.addEventListener('click', e => { e.stopPropagation(); set(!w.classList.contains('open')); });
+  document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();

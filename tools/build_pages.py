@@ -6,7 +6,7 @@ import json, os, html, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 SITE = 'https://queenssalonacademy.com'
-V = '20261216f'          # asset version (bump when CSS/JS change)
+V = '20261216g'          # asset version (bump when CSS/JS change)
 PHONE = '+91 96486 76976'
 TEL = '+919648676976'
 today = datetime.date.today().isoformat()
@@ -122,13 +122,12 @@ def page(slug, title, desc, crumb, h1, lead, body, ld, img=None, img_alt='', cta
   </a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
   <nav id="menu">
-    <a href="/">Home</a>
     <a href="/#services">Services</a>
     <a href="/beauty-academy-kanpur/">Academy</a>
+    <a href="/#prices">Prices</a>
     <a href="/gallery/">Gallery</a>
     <a href="/tips/">Tips</a>
-    <a href="/#reviews">Reviews</a>
-    <a href="/#locations">Locations</a>
+    <div class="more"><button type="button" class="more-btn" aria-expanded="false" aria-haspopup="true">More<i></i></button><div class="sub"><a href="/#about">About</a><a href="/#reviews">Reviews</a><a href="/#locations">Locations</a><a href="/#faq">FAQ</a></div></div>
     <a class="btn small" href="/#book">Book Now</a>
   </nav>
 </header>

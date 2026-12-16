@@ -367,3 +367,22 @@ body.noscroll{overflow:hidden}
 .art .closer{font-size:18px}.art .center{text-align:center;margin-top:24px}
 .tipcards article h3 a{color:var(--ink)}.tipcards .more{display:inline-block;margin-top:14px}
 @media(max-width:760px){.art h2{font-size:27px}}
+
+/* Nav: compact main links + "More" dropdown */
+#menu{gap:26px}
+.more{position:relative}
+.more-btn{background:none;border:0;cursor:pointer;color:#fff;font:400 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:6px 0;display:flex;align-items:center;gap:8px}
+.more-btn i{width:6px;height:6px;border-right:1.2px solid var(--gold);border-bottom:1.2px solid var(--gold);transform:rotate(45deg) translateY(-2px);transition:transform .4s var(--ease)}
+.more:hover .more-btn i,.more.open .more-btn i{transform:rotate(225deg) translateY(-2px)}
+.more .sub{position:absolute;top:100%;right:-18px;min-width:190px;padding:10px 0;margin-top:14px;background:rgba(20,17,13,.97);border:1px solid rgba(212,169,76,.35);box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s}
+.more .sub::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+.more:hover .sub,.more.open .sub,.more:focus-within .sub{opacity:1;visibility:visible;transform:none}
+#menu .more .sub a:not(.btn){display:block;padding:11px 24px;font-size:12.5px;letter-spacing:.16em;white-space:nowrap}
+#menu .more .sub a:not(.btn)::after{display:none}
+#menu .more .sub a:not(.btn):hover{background:rgba(212,169,76,.12);color:var(--gold-l)}
+@media(max-width:1000px){
+  .more-btn{display:none}
+  .more,.more .sub{display:contents}
+  .more .sub{position:static;opacity:1;visibility:inherit;transform:none;border:0;box-shadow:none;background:none;padding:0;margin:0}
+  #menu .more .sub a:not(.btn){padding:6px 0;font-size:20px;letter-spacing:.04em;white-space:normal;background:none}
+}

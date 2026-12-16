@@ -427,3 +427,19 @@ body.noscroll{overflow:hidden}
   #menu .mfoot a{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 8px;border:1px solid rgba(212,169,76,.45);color:#f3e8d0;font:400 12px var(--sans);letter-spacing:.16em;text-transform:uppercase}
   .maddr{display:block;margin-top:18px;text-align:center;font:italic 400 16px var(--serif);color:#9a9080}
 }
+
+/* Touch comfort: bigger tap areas, readable small text */
+.dots{gap:6px}
+.dots button{position:relative;width:11px;height:11px;margin:0 5px}
+.dots button::after{content:"";position:absolute;inset:-12px}
+.pin,.btn{font-size:12.5px}
+@media(max-width:1000px){
+  body>footer p a,body>footer .foot a{display:inline-block;padding:7px 0;min-height:32px}
+  body>footer .foot p{margin:0}
+  a.scroll{padding:0 12px}
+}
+.btn.small{font-size:12.5px;padding:12px 22px}
+.foot-links a{display:inline-block;padding:7px 0}
+.foot-links{gap:2px 22px}
+a[href^="tel:"]{display:inline-block;padding:6px 0}
+.foot-links a{min-width:44px;text-align:center}

@@ -331,3 +331,20 @@ body.noscroll{overflow:hidden}
 }
 @media (hover:none){.g:hover img{transform:none}}
 @media (prefers-reduced-motion:reduce){.g img,.g figcaption,.glb,.glb-stage{transition:none}}
+
+/* Prices teaser */
+.head .sub{max-width:640px;margin:16px auto 0;color:#cfc5b3;font-size:16px}
+.prices article h3{font-size:28px}
+.pl{list-style:none;margin-top:14px;padding:0;border-top:1px solid rgba(212,169,76,.2)}
+.cards .pl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(212,169,76,.18);font-size:15px}
+.cards .pl li::before{content:none}
+.pl b{font-weight:500;color:var(--gold-l);white-space:nowrap}
+.tease{margin-top:16px;font:italic 400 17px/1.4 var(--serif);color:#e8dcc0}
+.prices .more{display:inline-block;margin-top:16px;font-size:13px;letter-spacing:.06em}
+.bridal{margin-top:34px;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:34px 38px;border:1px solid var(--gold);background:rgba(212,169,76,.07)}
+.bridal h3{font-size:34px;color:#fff;margin:8px 0 10px}
+.bridal h3 em{font-style:italic;color:var(--gold-l)}
+.bridal p{max-width:620px;color:#d9d0c0}
+.bridal .btn{white-space:nowrap}
+.fine{margin-top:22px;text-align:center;font-size:13px;color:#9a9080}
+@media(max-width:900px){.bridal{flex-direction:column;align-items:flex-start;padding:28px 22px}.bridal h3{font-size:28px}}

@@ -406,7 +406,7 @@ body.noscroll{overflow:hidden}
 .mfoot,.maddr{display:none}
 @media(max-width:1000px){
   .more-btn{display:none}
-  #menu{justify-content:flex-start;align-items:stretch;gap:0;padding:96px 26px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;counter-reset:m;
+  #menu{justify-content:flex-start;align-items:stretch;gap:0;padding:96px 26px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;
     background:radial-gradient(120% 55% at 100% 0,rgba(212,169,76,.18),transparent 60%),#14110d}
   .menu-open .brand{position:relative;z-index:3}
   #menu>*{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
@@ -414,8 +414,7 @@ body.noscroll{overflow:hidden}
   .menu-open #menu>*:nth-child(1){transition-delay:.06s}.menu-open #menu>*:nth-child(2){transition-delay:.1s}.menu-open #menu>*:nth-child(3){transition-delay:.14s}
   .menu-open #menu>*:nth-child(4){transition-delay:.18s}.menu-open #menu>*:nth-child(5){transition-delay:.22s}.menu-open #menu>*:nth-child(6){transition-delay:.28s}
   .menu-open #menu>*:nth-child(7){transition-delay:.34s}.menu-open #menu>*:nth-child(8){transition-delay:.4s}.menu-open #menu>*:nth-child(9){transition-delay:.44s}
-  #menu>a:not(.btn){counter-increment:m;display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid rgba(212,169,76,.22);font:500 32px/1.1 var(--serif);letter-spacing:.01em;text-transform:none;color:#fff}
-  #menu>a:not(.btn)::before{content:"0" counter(m);font:400 12px var(--sans);letter-spacing:.2em;color:var(--gold);width:22px;flex:none}
+  #menu>a:not(.btn){display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid rgba(212,169,76,.22);font:500 32px/1.1 var(--serif);letter-spacing:.01em;text-transform:none;color:#fff}
   #menu>a:not(.btn)::after{content:"\2192";position:static;width:auto;height:auto;background:none;transform:none;margin-left:auto;font:300 22px var(--sans);color:var(--gold)}
   #menu>a:not(.btn):hover::after{transform:none}
   .more{display:block;margin-top:28px}

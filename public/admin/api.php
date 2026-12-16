@@ -40,6 +40,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['stats'])) {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['events'])) {
+    $regs = rows_read('registrations');
+    $events = array_map(function ($e) use ($regs) {
+        $e['registered'] = array_sum(array_map(fn($r) => ($r['event_id'] ?? '') === $e['id'] ? (int) ($r['seats'] ?? 1) : 0, $regs));
+        $e['msg'] = event_message($e);
+        return $e;
+    }, rows_read('events'));
+    usort($events, fn($a, $b) => strcmp($b['date'], $a['date']));
+    json_out(200, ['ok' => true, 'events' => $events, 'regs' => array_reverse($regs), 'today' => date('Y-m-d')]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     json_out(200, ['ok' => true, 'bookings' => array_reverse(rows_read('bookings'))]);
     exit;
@@ -50,8 +62,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         json_out(403, ['ok' => false, 'error' => 'Bad token']);
         exit;
     }
-    $d = json_decode(file_get_contents('php://input', false, null, 0, 2000) ?: '', true);
+    $d = json_decode(file_get_contents('php://input', false, null, 0, 8000) ?: '', true);
     $action = is_array($d) ? ($d['action'] ?? '') : '';
+    if ($action === 'event_save') {
+        [$e, $err] = clean_event($d);
+        if ($err) { json_out(400, ['ok' => false, 'error' => $err]); exit; }
+        rows_append('events', $e);
+        $msg = event_message($e);
+        json_out(200, ['ok' => true, 'id' => $e['id'], 'msg' => $msg]);
+        if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
+        notify_owner(['name' => $e['title'], 'raw' => "New event published on the website.\nPaste this into the WhatsApp Channel:\n\n" . $msg]);
+        exit;
+    }
+    if ($action === 'event_delete') {
+        $id = (string) ($d['id'] ?? '');
+        $ev = rows_read('events'); $keep = array_values(array_filter($ev, fn($r) => ($r['id'] ?? '') !== $id));
+        if (count($keep) === count($ev)) { json_out(404, ['ok' => false]); exit; }
+        rows_replace('events', $keep);
+        rows_replace('registrations', array_values(array_filter(rows_read('registrations'), fn($r) => ($r['event_id'] ?? '') !== $id)));
+        json_out(200, ['ok' => true]);
+        exit;
+    }
+    if ($action === 'reg_delete') {
+        $id = (string) ($d['id'] ?? '');
+        $rg = rows_read('registrations'); $keep = array_values(array_filter($rg, fn($r) => ($r['id'] ?? '') !== $id));
+        if (count($keep) === count($rg)) { json_out(404, ['ok' => false]); exit; }
+        rows_replace('registrations', $keep);
+        json_out(200, ['ok' => true]);
+        exit;
+    }
     if ($action === 'delete' || $action === 'delete_cancelled') {
         $rows = rows_read('bookings');
         $keep = array_values(array_filter($rows, fn($r) => $action === 'delete'

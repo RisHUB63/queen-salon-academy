@@ -90,6 +90,7 @@ function http_post(string $url, array|string $body, array $headers = []): bool {
 }
 
 function booking_message(array $b): string {
+    if (isset($b['raw'])) { return (string) $b['raw']; } // pre-written text (event posts, registrations)
     $notes = ($b['notes'] ?? '') !== '' ? $b['notes'] : '-';
     $digits = preg_replace('/\D+/', '', $b['phone'] ?? '');
     if (strlen($digits) === 10) { $digits = '91' . $digits; }
@@ -130,4 +131,48 @@ function notify_owner(array $b): array {
     }
     if (!$sent) { error_log("Queen's Salon: booking saved, no notification channel succeeded"); }
     return $sent;
+}
+
+// ---- Events -------------------------------------------------------------------------------
+const EVENT_TYPES = ['Seminar', 'Class', 'Workshop', 'Photoshoot', 'Offer day', 'Other'];
+const CHANNEL_URL = 'https://whatsapp.com/channel/0029VafxGKX6RGJH05H85110';
+
+function site_origin(): string {
+    return 'https://queenssalonacademy.com';
+}
+
+// Validates admin input for a new event. Returns [event, null] or [null, error message].
+function clean_event(array $d): array {
+    $e = [];
+    foreach (['title' => 120, 'time' => 40, 'place' => 160, 'fee' => 80, 'description' => 900] as $k => $max) {
+        $e[$k] = mb_substr(trim((string) ($d[$k] ?? '')), 0, $max);
+    }
+    $e['type'] = trim((string) ($d['type'] ?? ''));
+    $e['date'] = trim((string) ($d['date'] ?? ''));
+    $e['seats'] = max(0, min(500, (int) ($d['seats'] ?? 0)));
+    if (mb_strlen($e['title']) < 3) { return [null, 'Please enter the event title.']; }
+    if (!in_array($e['type'], EVENT_TYPES, true)) { return [null, 'Please choose an event type.']; }
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $e['date']) || !strtotime($e['date'])) { return [null, 'Please choose the event date.']; }
+    if ($e['place'] === '') { return [null, 'Please enter the place.']; }
+    $e['id'] = bin2hex(random_bytes(4));
+    $e['created_at'] = date('Y-m-d\TH:i:s');
+    return [$e, null];
+}
+
+function seats_taken(string $eventId): int {
+    $n = 0;
+    foreach (rows_read('registrations') as $r) { if (($r['event_id'] ?? '') === $eventId) { $n += (int) ($r['seats'] ?? 1); } }
+    return $n;
+}
+
+// Ready-to-paste text for the WhatsApp Channel.
+function event_message(array $e): string {
+    $when = date('D, j M Y', strtotime($e['date'])) . (($e['time'] ?? '') !== '' ? ', ' . $e['time'] : '');
+    $m = "*{$e['title']}*\n{$e['type']} at Queen's Salon & Academy, Kanpur\n\n";
+    $m .= "Date: $when\nPlace: {$e['place']}\n";
+    if (($e['fee'] ?? '') !== '') { $m .= "Fee: {$e['fee']}\n"; }
+    if ((int) ($e['seats'] ?? 0) > 0) { $m .= "Seats: {$e['seats']} only\n"; }
+    if (($e['description'] ?? '') !== '') { $m .= "\n{$e['description']}\n"; }
+    $m .= "\nRegister here: " . site_origin() . "/events/#e-{$e['id']}";
+    return $m;
 }

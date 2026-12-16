@@ -6,7 +6,7 @@ import json, os, html, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 SITE = 'https://queenssalonacademy.com'
-V = '20261216g'          # asset version (bump when CSS/JS change)
+V = '20261216h'          # asset version (bump when CSS/JS change)
 PHONE = '+91 96486 76976'
 TEL = '+919648676976'
 today = datetime.date.today().isoformat()
@@ -20,6 +20,7 @@ PAGES_NAV = [
     ('salon-krishna-nagar-kanpur', 'Krishna Nagar Branch'),
     ('gallery', 'Photo Gallery'),
     ('tips', 'Beauty Tips'),
+    ('events', 'Events'),
 ]
 
 REVIEWS = {  # real Google reviews, text as written by the reviewer (same as the home page)
@@ -39,6 +40,8 @@ KNAGAR = dict(name='Krishna Nagar', street='Bangali Colony, Krishna Nagar', pin=
               map='https://maps.google.com/maps?ftid=0x399c413cad146c29:0x1c26625e64ef2422')
 
 e = html.escape
+CHANNEL = 'https://whatsapp.com/channel/0029VafxGKX6RGJH05H85110'
+CHANNEL_BLOCK = '''<div class="chan reveal"><div><p class="eyebrow">Stay in the loop</p><h3>Join our WhatsApp Channel</h3><p>Events, beauty tips and offers, straight to your WhatsApp. Your number stays private.</p></div><a class="btn" href="https://whatsapp.com/channel/0029VafxGKX6RGJH05H85110" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Join the Channel</span></a></div>'''
 
 
 def quote(keys):
@@ -127,7 +130,7 @@ def page(slug, title, desc, crumb, h1, lead, body, ld, img=None, img_alt='', cta
     <a href="/#prices">Prices</a>
     <a href="/gallery/">Gallery</a>
     <a href="/tips/">Tips</a>
-    <div class="more"><button type="button" class="more-btn" aria-expanded="false" aria-haspopup="true">More<i></i></button><div class="sub"><a href="/#about">About</a><a href="/#reviews">Reviews</a><a href="/#locations">Locations</a><a href="/#faq">FAQ</a></div></div>
+    <div class="more"><button type="button" class="more-btn" aria-expanded="false" aria-haspopup="true">More<i></i></button><div class="sub"><a href="/events/">Events</a><a href="/#about">About</a><a href="/#reviews">Reviews</a><a href="/#locations">Locations</a><a href="/#faq">FAQ</a></div></div>
     <a class="btn small" href="/#book">Book Now</a>
   </nav>
 </header>
@@ -152,7 +155,7 @@ def page(slug, title, desc, crumb, h1, lead, body, ld, img=None, img_alt='', cta
   <div class="wrap foot">
     <div><a href="/"><img class="flogo" src="/img/logo.png" alt="Queen's Salon &amp; Academy"></a></div>
     <div><h4>Visit</h4><p><a href="/salon-naubasta-kanpur/">Naubasta: Krishna Vihar, Taudhakpur Rd, Galla Mandi, Kanpur 208021</a></p><p><a href="/salon-krishna-nagar-kanpur/">Krishna Nagar: Bangali Colony, Kanpur 208007</a></p></div>
-    <div><h4>Connect</h4><p><a href="tel:{TEL}">{PHONE}</a></p><p><a href="https://wa.me/919648676976" target="_blank" rel="noopener">WhatsApp</a></p><p><a href="https://www.instagram.com/queens_salon.academy/" target="_blank" rel="noopener">Instagram @queens_salon.academy</a></p></div>
+    <div><h4>Connect</h4><p><a href="tel:{TEL}">{PHONE}</a></p><p><a href="https://wa.me/919648676976" target="_blank" rel="noopener">WhatsApp</a></p><p><a href="https://whatsapp.com/channel/0029VafxGKX6RGJH05H85110" target="_blank" rel="noopener">WhatsApp Channel</a></p><p><a href="https://www.instagram.com/queens_salon.academy/" target="_blank" rel="noopener">Instagram @queens_salon.academy</a></p></div>
   </div>
   <nav class="foot-links" aria-label="Pages">{foot_links}</nav>
   <p class="copy">© <span id="yr"></span> Queen's Salon &amp; Academy, Kanpur</p>
@@ -477,7 +480,7 @@ for a in articles:
     a['url'] = f'/{slug}/'
     body = section('ivory', f'<article class="prose art reveal"><p class="meta">{e(a["readtime"])} · {datetime.date.fromisoformat(a["date"]).strftime("%-d %B %Y")}</p>{a["html"]}'
                             f'<p class="center"><a class="btn" href="{WA_TIP}" target="_blank" rel="noopener">Message us on WhatsApp</a></p></article>'
-                            + related('tips'))
+                            + CHANNEL_BLOCK + related('tips'))
     ld = {"@type": "Article", "headline": a['title'], "description": a['description'], "datePublished": a['date'],
           "dateModified": a['date'], "mainEntityOfPage": f'{SITE}/{slug}/', "image": SITE + '/img/gallery/hero-1.jpg',
           "author": {"@type": "Organization", "name": "Queen's Salon & Academy"},
@@ -492,7 +495,17 @@ if articles:
     pages.append(('tips', page('tips', "Beauty Tips | Queen's Salon & Academy, Kanpur",
                                "Quick, easy beauty and skin care tips from the team at Queen's Salon & Academy in Kanpur.",
                                'Beauty Tips', 'Beauty <em>Tips</em>', 'Short, easy tips from our team. Each one takes about two minutes to read.',
-                               section('ivory', f'<div class="cards three tipcards">{items}</div>'), [])))
+                               section('ivory', f'<div class="cards three tipcards">{items}</div>' + CHANNEL_BLOCK), [])))
+
+
+# ---------------- Events page (list is loaded live from /api/events.php) ----------------
+ev_body = section('ivory', '<div id="events-app" class="events" aria-live="polite"><p class="center">Loading events...</p></div>'
+                  '<noscript><p class="center">Please turn on JavaScript to see events, or call us on ' + PHONE + '.</p></noscript>'
+                  + CHANNEL_BLOCK)
+pages.append(('events', page('events', "Events, Seminars & Classes | Queen's Salon & Academy, Kanpur",
+                             "Upcoming seminars, classes, workshops and special days at Queen's Salon & Academy in Kanpur. Register online.",
+                             'Events', 'Upcoming <em>Events</em>', 'Seminars, classes and special days at Queen\'s. Pick an event and register in a minute.',
+                             ev_body, [], extra_js=['/js/events.js'])))
 
 for slug, content in pages:
     d = os.path.join(ROOT, slug)

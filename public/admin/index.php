@@ -66,6 +66,14 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .login input{width:100%;padding:12px;margin:14px 0;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
 .login button{width:100%;padding:12px;background:#d4a94c;border:0;font-size:15px;cursor:pointer}
 .err{color:#b00020;font-size:14px}
+.evform{background:#fff;border:1px solid #eadcc3;border-radius:12px;padding:16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.evform label{font-size:12px;color:#6b6254;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.evform input,.evform select,.evform textarea{font:400 14px system-ui,sans-serif;padding:9px 10px;border:1px solid #d9c9a3;border-radius:8px;background:#fffdf8;color:#3a342b}
+.evform .wide{grid-column:1/-1}.evform textarea{min-height:80px;resize:vertical}
+.pbtn{padding:10px 20px;border:0;border-radius:8px;background:#d4a94c;color:#1b1408;font:600 14px system-ui,sans-serif;cursor:pointer}.pbtn:hover{filter:brightness(.95)}
+.msgbox{background:#14110d;color:#f6ecd2;border:1px solid #d4a94c;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.msgbox h4{margin:0 0 8px;font:600 14px system-ui;color:#f1da8e}.msgbox textarea{width:100%;box-sizing:border-box;min-height:170px;background:#1d1913;color:#f6ecd2;border:1px solid #4a3d22;border-radius:8px;padding:10px;font:400 13px/1.5 system-ui,sans-serif}
+.msgbox .pbtn{margin-top:10px}.past{opacity:.6}.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:#f3e7d3;font-size:12px;font-weight:600}
 </style></head><body>
 <?php if (!admin_logged_in()): ?>
 <form class="login" method="post">
@@ -77,8 +85,26 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 </form>
 <?php else: ?>
 <header><b>Queen's Salon &amp; Academy · Enquiries &amp; requests</b><span><small id="upd"></small> &nbsp; <a href="?logout=1">Log out</a></span></header>
-<main><div class="views"><button id="vEnq" class="on">Enquiries</button><button id="vStat">Visitors</button></div>
+<main><div class="views"><button id="vEnq" class="on">Enquiries</button><button id="vStat">Visitors</button><button id="vEvt">Events</button></div>
 <div id="stats" hidden></div>
+<div id="evt" hidden>
+<div id="msgbox" class="msgbox" hidden><h4>Ready to post: copy this into your WhatsApp Channel</h4><textarea id="msgtxt" readonly></textarea><button class="pbtn" id="msgcopy" type="button">Copy message</button></div>
+<form class="evform" id="evform" autocomplete="off">
+<label class="wide">Event title<input name="title" maxlength="120" required placeholder="e.g. Grand Makeup Seminar"></label>
+<label>Type<select name="type"><option>Seminar</option><option>Class</option><option>Workshop</option><option>Photoshoot</option><option>Offer day</option><option>Other</option></select></label>
+<label>Date<input type="date" name="date" required></label>
+<label>Time<input name="time" maxlength="40" placeholder="e.g. 11 AM to 4 PM"></label>
+<label>Place<input name="place" maxlength="160" required placeholder="e.g. Naubasta branch"></label>
+<label>Fee<input name="fee" maxlength="80" placeholder="e.g. Free, or Rs 500 pay at venue"></label>
+<label>Seats (0 = unlimited)<input type="number" name="seats" min="0" max="500" value="0"></label>
+<label class="wide">Description<textarea name="description" maxlength="900" placeholder="What will happen, who it is for, what to bring"></textarea></label>
+<div class="wide"><button class="pbtn" type="submit">Publish event</button></div>
+</form>
+<h3 style="font-family:Georgia,serif">Events</h3>
+<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Place</th><th>Registered</th><th></th></tr></thead><tbody id="evrows"></tbody></table>
+<h3 style="font-family:Georgia,serif">Registrations</h3>
+<table><thead><tr><th>Received</th><th>Event</th><th>Name</th><th>Phone</th><th>Seats</th><th></th></tr></thead><tbody id="regrows"></tbody></table>
+</div>
 <div id="enq"><div class="bar" id="tabs"></div><div class="bar"><button id="delc" class="dangerbtn">Delete all cancelled</button></div>
 <table><thead><tr><th>Status</th><th>Received</th><th>Name</th><th>Phone</th><th>Type</th><th>Request</th><th>Date</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></main>
 <div id="toasts" aria-live="polite"></div>
@@ -138,8 +164,28 @@ const statsHtml=s=>{
  ${list('Button taps',[['call','Call'],['whatsapp','WhatsApp'],['instagram','Instagram'],['directions','Directions'],['enquiry','Enquiry sent']].map(([k,n])=>({name:n,n:E(k)})))}</div>
  <p><small>Anonymous and cookie-free. Your own visits while logged in are not counted. Bots are filtered out. A visitor is counted once per day.</small></p>`};
 async function loadStats(){try{const r=await fetch('api.php?stats=1',{credentials:'same-origin'});if(r.status===401){location.reload();return}$('stats').innerHTML=statsHtml(await r.json())}catch(e){$('stats').innerHTML='<p>Could not load visitor stats.</p>'}}
-function view(v){$('enq').hidden=v!=='enq';$('stats').hidden=v!=='stat';$('vEnq').classList.toggle('on',v==='enq');$('vStat').classList.toggle('on',v==='stat');if(v==='stat')loadStats();location.hash=v==='stat'?'visitors':''}
-$('vEnq').onclick=()=>view('enq');$('vStat').onclick=()=>view('stat');if(location.hash==='#visitors')view('stat');
+let evData={events:[],regs:[],today:''};
+async function loadEvents(){try{const r=await fetch('api.php?events=1',{credentials:'same-origin'});if(r.status===401){location.reload();return}evData=await r.json();renderEvents()}catch(e){toast('Could not load events')}}
+function renderEvents(){
+ $('evrows').innerHTML=evData.events.length?evData.events.map(e=>`<tr class="${e.date<evData.today?'past':''}"><td>${esc(e.date)}</td><td style="white-space:normal"><b>${esc(e.title)}</b><br><small>${esc(e.time)}</small></td><td><span class="tag">${esc(e.type)}</span></td><td>${esc(e.place)}</td><td>${e.registered}${e.seats?' / '+e.seats:''}</td><td><button class="pbtn" data-msg="${esc(e.id)}" style="padding:5px 12px;font-size:13px">Channel message</button> <button class="del" data-evdel="${esc(e.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6">No events yet. Publish your first one above.</td></tr>';
+ $('regrows').innerHTML=evData.regs.length?evData.regs.map(r=>`<tr><td>${esc((r.created_at||'').replace('T',' '))}</td><td style="white-space:normal">${esc(r.event_title)}</td><td>${esc(r.name)}</td><td><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> · <a href="https://wa.me/${esc((r.phone||'').replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a></td><td>${esc(r.seats)}</td><td><button class="del" data-regdel="${esc(r.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6">No registrations yet.</td></tr>';
+}
+function showMsg(t){$('msgtxt').value=t;$('msgbox').hidden=false;$('msgbox').scrollIntoView({behavior:'smooth',block:'center'})}
+$('evform').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const r=await post({action:'event_save',...f});const j=await r.json().catch(()=>({}));
+ if(!j.ok){toast(j.error||'Could not save');return}
+ e.target.reset();toast('Event published');showMsg(j.msg);loadEvents()};
+$('msgcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('msgtxt').value)}catch(_){$('msgtxt').select();document.execCommand('copy')}toast('Message copied')};
+$('evrows').onclick=async e=>{
+ if(e.target.dataset.msg){const ev=evData.events.find(x=>x.id===e.target.dataset.msg);if(ev)showMsg(ev.msg);return}
+ const id=e.target.dataset.evdel;if(!id)return;const ev=evData.events.find(x=>x.id===id);
+ if(!await ask('Delete this event?',(ev?ev.title+'\n\n':'')+'Its registrations will also be deleted. This cannot be undone.','Delete'))return;
+ await post({action:'event_delete',id});toast('Event deleted');loadEvents()};
+$('regrows').onclick=async e=>{const id=e.target.dataset.regdel;if(!id)return;const r=evData.regs.find(x=>x.id===id);
+ if(!await ask('Delete this registration?',(r?r.name+' · '+r.phone+'\n\n':'')+'This cannot be undone.','Delete'))return;
+ await post({action:'reg_delete',id});toast('Registration deleted');loadEvents()};
+function view(v){$('enq').hidden=v!=='enq';$('stats').hidden=v!=='stat';$('evt').hidden=v!=='evt';$('vEnq').classList.toggle('on',v==='enq');$('vStat').classList.toggle('on',v==='stat');$('vEvt').classList.toggle('on',v==='evt');if(v==='stat')loadStats();if(v==='evt')loadEvents();location.hash=v==='stat'?'visitors':v==='evt'?'events':''}
+$('vEnq').onclick=()=>view('enq');$('vStat').onclick=()=>view('stat');$('vEvt').onclick=()=>view('evt');if(location.hash==='#visitors')view('stat');if(location.hash==='#events')view('evt');
 load();setInterval(load,20000);
 </script>
 <?php endif; ?>

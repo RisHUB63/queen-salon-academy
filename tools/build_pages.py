@@ -497,7 +497,10 @@ if articles:
     pages.append(('tips', page('tips', "Beauty Tips | Queen's Salon & Academy, Kanpur",
                                "Quick, easy beauty and skin care tips from the team at Queen's Salon & Academy in Kanpur.",
                                'Beauty Tips', 'Beauty <em>Tips</em>', 'Short, easy tips from our team. Each one takes about two minutes to read.',
-                               section('ivory', f'<div class="cards three tipcards">{items}</div>' + CHANNEL_BLOCK), [])))
+                               section('ivory', f'<div class="cards three tipcards">{items}</div>' + CHANNEL_BLOCK),
+                               [{"@type": "Blog", "name": "Queen's Salon & Academy Beauty Tips", "url": SITE + '/tips/', "inLanguage": "en",
+                                 "publisher": {"@type": "BeautySalon", "name": "Queen's Salon & Academy", "url": SITE + '/'},
+                                 "blogPost": [{"@type": "BlogPosting", "headline": a['title'], "url": SITE + a['url'], "datePublished": a['date']} for a in articles]}])))
 
 
 # ---------------- Events page (list is loaded live from /api/events.php) ----------------
@@ -507,7 +510,9 @@ ev_body = section('ivory', '<div id="events-app" class="events" aria-live="polit
 pages.append(('events', page('events', "Events, Seminars & Classes | Queen's Salon & Academy, Kanpur",
                              "Upcoming seminars, classes, workshops and special days at Queen's Salon & Academy in Kanpur. Register online.",
                              'Events', 'Upcoming <em>Events</em>', 'Seminars, classes and special days at Queen\'s. Pick an event and register in a minute.',
-                             ev_body, [], extra_js=['/js/events.js'])))
+                             ev_body, [{"@type": "CollectionPage", "name": "Events at Queen's Salon & Academy", "url": SITE + '/events/', "inLanguage": "en",
+                                        "description": "Seminars, classes, workshops and special days at Queen's Salon & Academy in Kanpur.",
+                                        "about": {"@type": "BeautySalon", "name": "Queen's Salon & Academy", "url": SITE + '/'}}], extra_js=['/js/events.js'])))
 
 for slug, content in pages:
     d = os.path.join(ROOT, slug)

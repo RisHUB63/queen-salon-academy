@@ -1,0 +1,27 @@
+# Publishes only the website files (the public/ folder) to the "deploy" branch.
+# Hostinger deploys from that branch, so tools, content and docs never reach the live site.
+name: Publish website files to deploy branch
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: deploy-branch
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build deploy branch from public/
+        run: |
+          rm -rf /tmp/site && cp -a public /tmp/site
+          rm -f /tmp/site/api/config.php /tmp/site/.DS_Store
+          cd /tmp/site
+          git init -q -b deploy
+          git config user.name "Queen's Salon Academy Site"
+          git config user.email "noreply@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Website files from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" deploy

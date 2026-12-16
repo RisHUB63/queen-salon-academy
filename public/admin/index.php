@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !admin_logged_in()) {
         exit;
     }
     sleep(1); // slow down guessing
-    $error = $configured ? 'Wrong password.' : 'Admin password is not set in api/config.php.';
+    $error = $configured ? 'Wrong password.' : 'Admin password is not set in private/config.php.';
 }
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

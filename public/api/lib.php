@@ -6,11 +6,18 @@ ini_set('display_errors', '0'); // never leak PHP notices into JSON/pages; error
 
 const GUARD = "<?php http_response_code(403); exit; ?>\n"; // first line of every data file
 
+// <account>/domains/<site>/private, one level above public_html. Not reachable from the web.
+function private_dir(): string {
+    return dirname(__DIR__, 2) . '/private';
+}
+
 function cfg(string $key, string $default = ''): string {
     static $c = null;
     if ($c === null) {
-        $f = __DIR__ . '/config.php';
-        $c = is_file($f) ? (array) require $f : [];
+        // Preferred: a folder above the website folder, so a deploy can never delete secrets or data.
+        $f = private_dir() . '/config.php';
+        if (!@is_file($f)) { $f = __DIR__ . '/config.php'; } // older location
+        $c = @is_file($f) ? (array) require $f : [];
     }
     return (string) ($c[$key] ?? $default);
 }
@@ -23,8 +30,12 @@ function json_out(int $code, array $body): void {
 }
 
 function data_file(string $name): string {
-    $dir = __DIR__ . '/data';
-    if (!is_dir($dir)) { @mkdir($dir, 0750, true); }
+    $dir = private_dir() . '/data';
+    if (!@is_dir($dir)) { @mkdir($dir, 0750, true); }
+    if (!@is_dir($dir) || !@is_writable($dir)) { // fall back to the older in-site folder
+        $dir = __DIR__ . '/data';
+        if (!is_dir($dir)) { @mkdir($dir, 0750, true); }
+    }
     return "$dir/$name.php";
 }
 

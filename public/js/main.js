@@ -5,8 +5,12 @@
 
   // Preloader
   const hide = () => document.body.classList.remove('loading');
-  window.addEventListener('load', () => setTimeout(hide, 600));
-  setTimeout(hide, 3500); // safety
+  // Show the page as soon as the first hero photo is ready (not after everything loads)
+  const first = new Image(); first.onload = first.onerror = () => setTimeout(hide, 250);
+  first.src = '/img/gallery/hero-1.jpg';
+  setTimeout(hide, 1600); // safety
+  // Load the other hero photos only after the page has finished loading
+  window.addEventListener('load', () => document.querySelectorAll('.slide[data-img]').forEach(el => el.style.setProperty('--img', `url('${el.dataset.img}')`)));
 
   // Nav: solid on scroll, progress bar
   const nav = $('#nav'), bar = $('#progress');

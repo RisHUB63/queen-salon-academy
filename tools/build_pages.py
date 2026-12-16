@@ -6,7 +6,7 @@ import json, os, html, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 SITE = 'https://queenssalonacademy.com'
-V = '20261216j'          # asset version (bump when CSS/JS change)
+V = '20261216k'          # asset version (bump when CSS/JS change)
 PHONE = '+91 96486 76976'
 TEL = '+919648676976'
 today = datetime.date.today().isoformat()

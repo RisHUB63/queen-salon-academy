@@ -6,7 +6,7 @@ import json, os, html, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 SITE = 'https://queenssalonacademy.com'
-V = '20261216k'          # asset version (bump when CSS/JS change)
+V = '20261216l'          # asset version (bump when CSS/JS change)
 PHONE = '+91 96486 76976'
 TEL = '+919648676976'
 today = datetime.date.today().isoformat()
@@ -236,7 +236,7 @@ pages.append((slug, page(
     'Your wedding look, made around you: makeup, hair-do and skin preparation by the team at Queen\'s Salon &amp; Academy.',
     section('ivory', prose(
         "Your wedding is one of the days you will remember for life, and your look should feel like you. At Queen's Salon &amp; Academy in Kanpur, our artists listen first, then create bridal makeup and styling that suits your outfit, your jewellery and your own style.",
-        "We are rated 4.9 on Google from 150+ reviews, and many of our brides also take our pre-bridal services so that skin, hair and makeup work together on the day."),
+        "We are rated 4.9 on Google from 1000+ reviews, and many of our brides also take our pre-bridal services so that skin, hair and makeup work together on the day."),
         ) + section('dark', cards([
             ('Bridal makeup', 'A complete bridal look planned around your outfit, jewellery and the way you like to look.'),
             ('Pre-bridal services', 'Facials, clean-up and skin treatments to prepare your skin before the big day.'),

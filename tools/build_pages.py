@@ -6,7 +6,7 @@ import json, os, html, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 SITE = 'https://queenssalonacademy.com'
-V = '20261216h'          # asset version (bump when CSS/JS change)
+V = '20261216i'          # asset version (bump when CSS/JS change)
 PHONE = '+91 96486 76976'
 TEL = '+919648676976'
 today = datetime.date.today().isoformat()
@@ -132,6 +132,8 @@ def page(slug, title, desc, crumb, h1, lead, body, ld, img=None, img_alt='', cta
     <a href="/tips/">Tips</a>
     <div class="more"><button type="button" class="more-btn" aria-expanded="false" aria-haspopup="true">More<i></i></button><div class="sub"><a href="/events/">Events</a><a href="/#about">About</a><a href="/#reviews">Reviews</a><a href="/#locations">Locations</a><a href="/#faq">FAQ</a></div></div>
     <a class="btn small" href="/#book">Book Now</a>
+    <div class="mfoot"><a href="tel:+919648676976"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call</span></a><a href="https://wa.me/919648676976" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>WhatsApp</span></a></div>
+    <p class="maddr">Naubasta &amp; Krishna Nagar, Kanpur</p>
   </nav>
 </header>
 

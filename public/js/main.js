@@ -221,6 +221,7 @@
         msg.className = 'formMsg ok';
         msg.textContent = form.dataset.type === 'learning' ? 'Thank you! Our academy team will call you about your enquiry.' : 'Thank you! Our team will contact you shortly.';
         form.reset();
+        if (window.qsaTrack) window.qsaTrack('enquiry');
       } catch (err) {
         msg.className = 'formMsg err'; msg.textContent = err.message || 'Something went wrong. Please call +91 96486 76976.';
       } finally { btn.disabled = false; }

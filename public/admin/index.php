@@ -56,6 +56,10 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .dlg h3{margin:0 0 6px;font:600 18px Georgia,serif}.dlg p{margin:0 0 20px;font-size:14px;color:#6b6254;white-space:pre-line}
 .dlg .row{display:flex;gap:10px}.dlg button{flex:1;padding:10px;border-radius:10px;font:600 14px system-ui,sans-serif;cursor:pointer;border:1px solid #d9c9a3;background:#fff;color:#3a342b}
 .dlg button.go{background:#b00020;border-color:#b00020;color:#fff}.dlg button:hover{filter:brightness(.96)}
+.views{display:flex;gap:8px;margin-bottom:14px}.views button{padding:7px 18px;border:1px solid #9c7424;background:#fff;cursor:pointer;border-radius:20px;font-size:14px;font-weight:600}.views button.on{background:#14110d;color:#f1da8e;border-color:#14110d}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.card{background:#fff;border:1px solid #eadcc3;border-radius:12px;padding:14px 16px}.card b{display:block;font:600 26px Georgia,serif}.card small{color:#6b6254}
+.chart{background:#fff;border:1px solid #eadcc3;border-radius:12px;padding:14px 16px 8px;margin-bottom:16px}.bars{display:flex;align-items:flex-end;gap:3px;height:120px}.bars i{flex:1;background:#d4a94c;border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars i:hover{background:#9c7424}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.list{background:#fff;border:1px solid #eadcc3;border-radius:12px;padding:12px 16px}.list h4{margin:0 0 8px;font:600 14px system-ui}.list div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f3ece0;font-size:14px}.list div:last-child{border:0}.list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .del,.dangerbtn{padding:5px 12px;border:1px solid #b00020;background:#fff;color:#b00020;cursor:pointer;border-radius:6px;font-size:13px}.del:hover,.dangerbtn:hover{background:#b00020;color:#fff}
 .flash{animation:f 2s}@keyframes f{from{background:#ffe29a}}
 .login{max-width:340px;margin:12vh auto;background:#fff;padding:32px;border:1px solid #eadcc3;text-align:center}
@@ -73,8 +77,10 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 </form>
 <?php else: ?>
 <header><b>Queen's Salon &amp; Academy · Enquiries &amp; requests</b><span><small id="upd"></small> &nbsp; <a href="?logout=1">Log out</a></span></header>
-<main><div class="bar" id="tabs"></div><div class="bar"><button id="delc" class="dangerbtn">Delete all cancelled</button></div>
-<table><thead><tr><th>Status</th><th>Received</th><th>Name</th><th>Phone</th><th>Type</th><th>Request</th><th>Date</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table></main>
+<main><div class="views"><button id="vEnq" class="on">Enquiries</button><button id="vStat">Visitors</button></div>
+<div id="stats" hidden></div>
+<div id="enq"><div class="bar" id="tabs"></div><div class="bar"><button id="delc" class="dangerbtn">Delete all cancelled</button></div>
+<table><thead><tr><th>Status</th><th>Received</th><th>Name</th><th>Phone</th><th>Type</th><th>Request</th><th>Date</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></main>
 <div id="toasts" aria-live="polite"></div>
 <script>
 const CSRF=<?= json_encode($_SESSION['csrf'] ?? '') ?>;
@@ -119,6 +125,21 @@ $('delc').onclick=async()=>{const n=data.filter(b=>b.status=='cancelled').length
  if(!n){toast('No cancelled requests');return}
  if(!await ask('Delete all cancelled?',n+' cancelled request'+(n>1?'s':'')+' will be removed.\n\nThis cannot be undone.','Delete all'))return;
  await post({action:'delete_cancelled'});toast(n+' cancelled request'+(n>1?'s':'')+' deleted');load()};
+const statsHtml=s=>{
+ const t=s.totals,max=Math.max(1,...s.days.map(d=>d.visitors));
+ const card=(l,x)=>`<div class="card"><small>${l}</small><b>${x.visitors}</b><small>${x.views} page views</small></div>`;
+ const list=(h,a,f=x=>x)=>`<div class="list"><h4>${h}</h4>${a.length?a.map(x=>`<div><span>${esc(f(x.name))}</span><b>${x.n}</b></div>`).join(''):'<small>No data yet</small>'}</div>`;
+ const ev=s.events,E=(k)=>ev[k]||0;
+ return `<div class="cards">${card('Visitors today',t.today)}${card('Last 7 days',t.d7)}${card('Last 30 days',t.d30)}
+ <div class="card"><small>Actions, last 30 days</small><b>${E('call')+E('whatsapp')+E('enquiry')}</b><small>${E('call')} calls · ${E('whatsapp')} WhatsApp · ${E('enquiry')} enquiries</small></div></div>
+ <div class="chart"><small>Visitors per day, last 30 days${s.since?' (counting since '+esc(s.since)+')':''}</small><div class="bars" style="margin-top:10px">${s.days.map(d=>`<i title="${d.d}: ${d.visitors} visitors, ${d.views} views" style="height:${Math.round(d.visitors/max*100)}%"></i>`).join('')}</div></div>
+ <div class="lists">${list('Top pages',s.pages,p=>p==='/'?'Home':p)}${list('Where visitors come from',s.sources,x=>x==='direct'?'Direct / unknown':x)}
+ ${list('Devices',Object.entries(s.devices).map(([name,n])=>({name,n})))}
+ ${list('Button taps',[['call','Call'],['whatsapp','WhatsApp'],['instagram','Instagram'],['directions','Directions'],['enquiry','Enquiry sent']].map(([k,n])=>({name:n,n:E(k)})))}</div>
+ <p><small>Anonymous and cookie-free. Your own visits while logged in are not counted. Bots are filtered out. A visitor is counted once per day.</small></p>`};
+async function loadStats(){try{const r=await fetch('api.php?stats=1',{credentials:'same-origin'});if(r.status===401){location.reload();return}$('stats').innerHTML=statsHtml(await r.json())}catch(e){$('stats').innerHTML='<p>Could not load visitor stats.</p>'}}
+function view(v){$('enq').hidden=v!=='enq';$('stats').hidden=v!=='stat';$('vEnq').classList.toggle('on',v==='enq');$('vStat').classList.toggle('on',v==='stat');if(v==='stat')loadStats();location.hash=v==='stat'?'visitors':''}
+$('vEnq').onclick=()=>view('enq');$('vStat').onclick=()=>view('stat');if(location.hash==='#visitors')view('stat');
 load();setInterval(load,20000);
 </script>
 <?php endif; ?>

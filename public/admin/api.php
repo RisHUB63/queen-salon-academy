@@ -8,6 +8,38 @@ if (!admin_logged_in()) {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['stats'])) {
+    $hits = rows_read('hits');
+    $today = date('Y-m-d');
+    $from30 = date('Y-m-d', strtotime('-29 days'));
+    $from7 = date('Y-m-d', strtotime('-6 days'));
+    $days = [];
+    for ($i = 29; $i >= 0; $i--) { $days[date('Y-m-d', strtotime("-$i days"))] = ['views' => 0, 'v' => []]; }
+    $tot = ['today' => ['v' => [], 'views' => 0], 'd7' => ['v' => [], 'views' => 0], 'd30' => ['v' => [], 'views' => 0]];
+    $pages = []; $src = []; $dev = []; $ev = []; $seenSrc = [];
+    foreach ($hits as $h) {
+        $d = $h['d'] ?? ''; if ($d < $from30) { continue; }
+        if (($h['k'] ?? '') === 'e') { $ev[$h['e']] = ($ev[$h['e']] ?? 0) + 1; continue; }
+        $v = $h['v'] ?? '';
+        $days[$d]['views']++; $days[$d]['v'][$v] = 1;
+        $tot['d30']['views']++; $tot['d30']['v'][$d . $v] = 1;
+        if ($d >= $from7) { $tot['d7']['views']++; $tot['d7']['v'][$d . $v] = 1; }
+        if ($d === $today) { $tot['today']['views']++; $tot['today']['v'][$v] = 1; }
+        $pages[$h['p']] = ($pages[$h['p']] ?? 0) + 1;
+        $s = $h['s'] ?? 'direct';
+        if ($s !== 'internal' && !isset($seenSrc[$d . $v . $s])) { $seenSrc[$d . $v . $s] = 1; $src[$s] = ($src[$s] ?? 0) + 1; }
+        $m = $h['m'] ?? 'desktop'; if (!isset($seenSrc['m' . $d . $v])) { $seenSrc['m' . $d . $v] = 1; $dev[$m] = ($dev[$m] ?? 0) + 1; }
+    }
+    arsort($pages); arsort($src);
+    $top = fn(array $a) => array_map(fn($k, $n) => ['name' => (string) $k, 'n' => $n], array_slice(array_keys($a), 0, 8), array_slice(array_values($a), 0, 8));
+    json_out(200, ['ok' => true,
+        'totals' => array_map(fn($t) => ['visitors' => count($t['v']), 'views' => $t['views']], $tot),
+        'days' => array_map(fn($d, $x) => ['d' => $d, 'visitors' => count($x['v']), 'views' => $x['views']], array_keys($days), array_values($days)),
+        'pages' => $top($pages), 'sources' => $top($src), 'devices' => $dev, 'events' => $ev,
+        'since' => $hits ? ($hits[0]['d'] ?? null) : null]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     json_out(200, ['ok' => true, 'bookings' => array_reverse(rows_read('bookings'))]);
     exit;

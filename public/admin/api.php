@@ -19,6 +19,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     $d = json_decode(file_get_contents('php://input', false, null, 0, 2000) ?: '', true);
+    $action = is_array($d) ? ($d['action'] ?? '') : '';
+    if ($action === 'delete' || $action === 'delete_cancelled') {
+        $rows = rows_read('bookings');
+        $keep = array_values(array_filter($rows, fn($r) => $action === 'delete'
+            ? ($r['id'] ?? '') !== ($d['id'] ?? null)
+            : ($r['status'] ?? 'new') !== 'cancelled'));
+        $removed = count($rows) - count($keep);
+        if ($removed > 0) { rows_replace('bookings', $keep); }
+        json_out($removed > 0 || $action === 'delete_cancelled' ? 200 : 404, ['ok' => $removed > 0 || $action === 'delete_cancelled', 'removed' => $removed]);
+        exit;
+    }
     $status = $d['status'] ?? '';
     if (!is_array($d) || !in_array($status, ['new', 'contacted', 'confirmed', 'cancelled'], true)) {
         json_out(400, ['ok' => false, 'error' => 'Bad status']);

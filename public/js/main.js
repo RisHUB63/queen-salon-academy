@@ -49,7 +49,7 @@
     if (reduce) return;
     const t0 = performance.now(), d = 1400;
     const tick = t => { const p = Math.min((t - t0) / d, 1), v = to * (1 - Math.pow(1 - p, 3));
-      el.textContent = v.toFixed(dec) + (p < 1 ? '' : el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(tick); };
+      el.textContent = (el.dataset.comma ? Math.round(v).toLocaleString('en-IN') : v.toFixed(dec)) + (p < 1 ? '' : el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }), { threshold: .6 });
   $$('[data-count]').forEach(el => cio.observe(el));

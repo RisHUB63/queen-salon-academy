@@ -88,7 +88,7 @@ body:not(.loading) .preloader{opacity:0;visibility:hidden}
 .frame{margin:0}.frame img.pos-top{object-position:50% 25%}
 .frame figcaption{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:34px 20px 16px;background:linear-gradient(transparent,rgba(20,17,13,.82));color:#f3e8d0;font:italic 400 19px var(--serif)}
 .rev .frame::before{inset:-14px -14px 14px 14px}
-.stats{display:flex;gap:44px;margin-top:34px;padding-top:30px;border-top:1px solid rgba(156,116,36,.3)}
+.stats{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:30px 56px;margin-top:34px;padding-top:30px;border-top:1px solid rgba(156,116,36,.3)}
 .stats b{display:block;font:500 46px/1 var(--serif);color:var(--gold-d)}
 .stats span{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
@@ -233,7 +233,7 @@ body>footer a{color:#d9d0c0}body>footer a:hover{color:var(--gold)}
   .cards.four,.cards.two,.row,.foot{grid-template-columns:1fr}
   .slide-r{flex-basis:100%}.row{gap:0}
   .frame img{height:340px}
-  .stats{gap:26px}.stats b{font-size:36px}
+  .stats{gap:26px 34px}.stats b{font-size:36px}
   .hero-logo{height:72px}
 }
 @media(prefers-reduced-motion:reduce){
